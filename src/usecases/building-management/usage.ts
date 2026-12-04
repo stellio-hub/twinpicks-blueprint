@@ -1,35 +1,23 @@
 import { StellioTemplate } from 'src/interfaces';
-import { getEnumProp, getJsonPropertyProp, getSimpleTextProp } from '../../utils/blueprintHelpers';
+import { getJsonPropertyProp, getSimpleTextProp } from '../../utils/blueprintHelpers';
 
 const entityType = 'Usage';
 
-/** General uses of a building, inspired by the OPERAT activity categories without their codes */
-const usageNames = [
-    'Bureaux',
-    'Enseignement',
-    'Commerce',
-    'Santé',
-    'Hébergement',
-    'Logement',
-    'Restauration',
-    'Sport et loisirs',
-    'Culture',
-    'Laboratoire',
-    'Industrie et ateliers',
-    'Entrepôt et logistique',
-    'Parking',
-    'Autre',
-];
-
+/**
+ * Usage d'un bâtiment, issu de la nomenclature du tenant (une par tenant : M57 pour les collectivités, catégories
+ * d'activité OPERAT pour un parc tertiaire), comme dans le blueprint utility-management (modèle de données D44)
+ */
 export const UsageTemplate: StellioTemplate = {
     id: `urn:ngsi-ld:${entityType}:Template`,
     type: 'Template',
     name: {
-        ...getEnumProp({
-            title: "Type d'usage du bâtiment",
-            enum: usageNames,
-            friendlyAttributeName: 'Nom',
-        }),
+        ...getSimpleTextProp({ title: "Nom de l'usage", friendlyAttributeName: 'Nom' }),
+    },
+    code: {
+        ...getSimpleTextProp({ title: "Code de l'usage (optionnel)" }),
+    },
+    nomenclatureSource: {
+        ...getSimpleTextProp({ title: 'Source de nomenclature (optionnel, ex. M57, OPERAT)' }),
     },
     description: {
         ...getSimpleTextProp({ title: "Précisions sur l'usage (optionnel)" }),
@@ -54,7 +42,7 @@ export const UsageTemplate: StellioTemplate = {
             schemaType: entityType,
             title: 'Usage',
             required: ['name'],
-            description: "Usage d'un bâtiment, choisi parmi une liste d'usages généraux.",
+            description: "Usage d'un bâtiment ou d'un asset, issu de la nomenclature du tenant.",
             minimum: 0,
             identifier: 'name',
         },
