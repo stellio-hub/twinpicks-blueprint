@@ -29,7 +29,7 @@ Relationships in the blueprint (NGSI-LD attribute names):
 | Entity     | Relationship  | Target           | Notes                                                           |
 | ---------- | ------------- | ---------------- | --------------------------------------------------------------- |
 | `Site`     | `hasPart`     | `Building`       | One or more buildings per site                                  |
-| `Building` | `hasUsage`    | `Usage`          | Uses of the building, chosen among a list of general uses       |
+| `Building` | `hasUsage`    | `Usage`          | Uses of the building, from the usage nomenclature of the tenant |
 | `Building` | `hasSchedule` | `WeeklySchedule` | Opening hours of the building                                   |
 | `Space`    | `hasSchedule` | `WeeklySchedule` | Opening hours of the space: when it is open, so is the building |
 | `Storey`   | `isPartOf`    | `Building`       | Floor / level within a building (`level` integer for ordering)  |
@@ -107,7 +107,7 @@ Spaces are attached to storeys via `isPartOf`, not directly to the building, so 
 
 ### Usage
 
-`Usage.name` is chosen among general uses (`Bureaux`, `Enseignement`, `Commerce`, `Santé`, `Hébergement`, `Logement`, `Restauration`, `Sport et loisirs`, `Culture`, `Laboratoire`, `Industrie et ateliers`, `Entrepôt et logistique`, `Parking`, `Autre`), inspired by the OPERAT activity categories but without their codes: the list is not tied to a French regulation. `description` gives optional details. Thresholds are stored on the `Usage` entity (shared by the buildings of this use). Buildings reference usages through `hasUsage`; spaces do not embed usage types in this version of the blueprint.
+`Usage` comes from one usage nomenclature per tenant (data model D44): `name`, and `code` and `nomenclatureSource` when it comes from a reference list (`M57` for local authorities, OPERAT activity categories for a tertiary portfolio), as in the `utility-management` blueprint. Usages are reference data loaded once per tenant, ids `urn:ngsi-ld:Usage:{nomenclatureSource}-{code}`; `name` is free text so that both the M57 names and former general uses (`Bureaux`, `Laboratoire`…) fit. `description` gives optional details. The function of a space (office, laboratory) is not a `Usage`. Thresholds are stored on the `Usage` entity (shared by the buildings of this use). Buildings reference usages through `hasUsage`; spaces do not embed usage types in this version of the blueprint.
 
 `Usage.thresholds` (JsonProperty, `{}` at creation) holds the detection thresholds of the building management dashboard for the buildings of this usage, set from the dashboard "Thresholds" menu. It is partial: a missing threshold keeps its default value, and a building with several usages applies the strictest one. Keys: `co2Watch`, `co2Action` (ppm), `comfortTolerance`, `comfortMin`, `comfortMax` (°C), `closedConsumptionPercent`, `consumptionDriftPercent` (%), `sensorSilentAfterHours` (hours), `deliveryPointSilentAfterDays`, `subMeterSilentAfterDays` (days).
 
@@ -125,11 +125,11 @@ Spaces are attached to storeys via `isPartOf`, not directly to the building, so 
 | `consumption` | `DeliveryPoint`, `ConnectivityNode` | Energy (or volume) of each period, for meters without index (e.g. Linky `daily_consumption`). The dashboard sums the values of each period. |
 | `maxPower`    | `DeliveryPoint`                     | Maximum power of each period. Written for the energy finances dashboard; not read by the building management one.                           |
 
-The `datasetId` names the series, as the energy finances dashboard reads them: `urn:ngsi-ld:Dataset:Enedis:energy:P1D` (daily energy, electricity), `urn:ngsi-ld:Dataset:GRDF:energy:P1D` (gas), `urn:ngsi-ld:Dataset:Enedis:maxPower:P1D` (daily maximum power). A meter must report a given period in a single series: the building management dashboard adds up every series of `consumption`. None of these attributes is required (`required` of the entity).
+The `datasetId` names the series, as the energy finances dashboard reads them: `urn:ngsi-ld:Dataset:Enedis:energy:P1D` (daily energy, electricity), `urn:ngsi-ld:Dataset:GRDF:energy:P1D` (gas), `urn:ngsi-ld:Dataset:Enedis:maxPower:P1D` (daily maximum power). `datasetId` follows `urn:ngsi-ld:Dataset:{source}:{quantity}:{granularity}` (data model D9): when a meter has several series of one attribute (e.g. daily and half-hourly), the building management dashboard reads one of them, the coarsest that fits the time step shown, and never adds up two sources (D41). None of these attributes is required (`required` of the entity).
 
 ### WeatherInformation
 
-`Building.hasWeatherInformation` points to a `WeatherInformation` entity (weather station, not created through the blueprint forms) whose outdoor `temperature` is used for the degree days (DJU) and the building timelines. Preferably the Météo-France station used by OPERAT: `operatStationCode` (8 digits) identifies it, and the dashboard uses the one of the department of the building (postal code of its `Site`) when the building has no `hasWeatherInformation`.
+`Building.hasWeatherInformation` points to one or more `WeatherInformation` entities (weather stations, not created through the blueprint forms; data model D42). The **regulatory station** is the one with an `operatStationCode` (Météo-France station used by OPERAT, 8 digits): its temperatures give the degree days (DJU), from its daily `temperatureMin` / `temperatureMax` series when it has them (D26). A linked station without code (local sensor) gives the outdoor temperature of the timelines and diagnostics, else the regulatory one. When no linked station has an OPERAT code, the dashboard uses the one of the department of the building (postal code of its `Site`).
 
 ## References
 
@@ -173,7 +173,7 @@ IEC CIM is the main reference for the electricity-network model. SAREF is used t
 | Building           | Jumeau numérique d’un bâtiment, localisé géographiquement et éventuellement associé au RNB et à plusieurs usages.             |
 | Storey             | Niveau ou étage appartenant à un bâtiment.                                                                                    |
 | Space              | Espace, pièce ou local rattaché à un ou plusieurs niveaux.                                                                    |
-| Usage              | Usage d’un bâtiment, choisi parmi une liste d’usages généraux (nom), avec des seuils de détection optionnels.                 |
+| Usage              | Usage d’un bâtiment, issu de la nomenclature du tenant (nom, code, source), avec des seuils de détection optionnels.         |
 | DeliveryPoint      | Point de livraison d’eau, de gaz ou d’électricité, avec ses relevés (index, consommations par période, puissances maximales). |
 | Cabinet            | Armoire ou coffret (électrique, eau, gaz…) situé dans un espace, qui localise les points de connexion qu’il contient.          |
 | ConnectivityNode   | Point de connexion d’un réseau (entrée ou sortie d’armoire, compteur virtuel), alimenté par un point de livraison ou un autre point, avec ses relevés s’il est compté. |
@@ -191,6 +191,6 @@ ConnectivityNode → Cabinet : un point de connexion isPartOf l’armoire qui le
 ConnectivityNode → Space, Building ou Site : un point de connexion a pour controlledAsset ce qu’il alimente.
 Cabinet → Space : une armoire isPartOf l’espace dans lequel elle est installée.
 Building → WeeklySchedule, Space → WeeklySchedule : hasSchedule, les horaires d’ouverture (un bâtiment est ouvert dès qu’un de ses espaces l’est).
-Building → WeatherInformation : un bâtiment hasWeatherInformation la station météo qui lui sert de référence.
+Building → WeatherInformation : un bâtiment hasWeatherInformation une ou plusieurs stations météo : la station OPERAT (avec un code) pour les DJU, un capteur local éventuel pour la température extérieure.
 
 La structure générale est donc : Site → Bâtiment → Niveau → Espace → Armoire → Point de connexion, avec en parallèle les usages et les points de livraison énergétique
