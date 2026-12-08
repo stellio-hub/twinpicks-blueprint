@@ -28,10 +28,15 @@ export const BuildingTemplate: StellioTemplate = {
             targetTemplateObjectId: 'urn:ngsi-ld:WeeklySchedule:Template',
         }),
     },
+    /**
+     * Une ou plusieurs stations (modèle de données D42) : celle qui a un operatStationCode sert aux DJU et à OPERAT,
+     * une station sans code (capteur local) à la température extérieure
+     */
     hasWeatherInformation: {
-        ...getRelationshipProp({
-            formLabel: 'Station météo de référence (DJU, station OPERAT)',
-            targetTemplateObjectId: 'urn:ngsi-ld:WeatherInformation:Template',
+        ...getMultiRelationshipProp({
+            formLabel: 'Stations météo (station OPERAT pour les DJU, capteur local éventuel)',
+            formLabelPerItem: 'Choisir une station météo',
+            listOfAllowedRelationships: ['urn:ngsi-ld:WeatherInformation:Template'],
         }),
     },
     hasUsage: {
