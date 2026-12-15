@@ -49,6 +49,17 @@ export const ConnectivityNodeTemplate: StellioTemplate = {
             formLabel: 'Index du compteur (points sous-comptés uniquement)',
         }),
     },
+    pulseWeight: {
+        ...getNumericProp(
+            {
+                title: "Poids d'une impulsion (kWh, m³… par impulsion), si l'index vient d'un compteur d'impulsions",
+                schemaType: 'number',
+                minimum: 0,
+                canSetUnitCode: true,
+            },
+            'KWH'
+        ),
+    },
     consumption: {
         ...getMultiAttributeProp({
             propertySchemaDefinition: getNumericProp({

@@ -125,6 +125,8 @@ Spaces are attached to storeys via `isPartOf`, not directly to the building, so 
 | `consumption` | `DeliveryPoint`, `ConnectivityNode` | Energy (or volume) of each period, for meters without index (e.g. Linky `daily_consumption`). The dashboard sums the values of each period. |
 | `maxPower`    | `DeliveryPoint`                     | Maximum power of each period. Written for the energy finances dashboard; not read by the building management one.                           |
 
+A meter read by a pulse counter carries `ConnectivityNode.pulseWeight`, the weight of one pulse (`unitCode` `KWH`, or `MTQ` for water and gas), printed on the meter: the counter's readings are copied to the node in pulses (no `unitCode`) and the dashboards convert them (pulses × `pulseWeight`). It lives on the node (the meter), not on the counter `Device`, which can be moved to another meter (data model D45).
+
 The `datasetId` names the series, as the energy finances dashboard reads them: `urn:ngsi-ld:Dataset:Enedis:energy:P1D` (daily energy, electricity), `urn:ngsi-ld:Dataset:GRDF:energy:P1D` (gas), `urn:ngsi-ld:Dataset:Enedis:maxPower:P1D` (daily maximum power). `datasetId` follows `urn:ngsi-ld:Dataset:{source}:{quantity}:{granularity}` (data model D9): when a meter has several series of one attribute (e.g. daily and half-hourly), the building management dashboard reads one of them, the coarsest that fits the time step shown, and never adds up two sources (D41). None of these attributes is required (`required` of the entity).
 
 ### WeatherInformation

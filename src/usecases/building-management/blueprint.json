@@ -999,6 +999,21 @@
                 }
             }
         },
+        "pulseWeight": {
+            "type": "Property",
+            "value": 0,
+            "unitCode": "KWH",
+            "jsonSchema": {
+                "type": "Property",
+                "value": {
+                    "canSetUnitCode": true,
+                    "schemaType": "number",
+                    "minimum": 0,
+                    "title": "Poids d'une impulsion (kWh, m³… par impulsion), si l'index vient d'un compteur d'impulsions",
+                    "order": 64
+                }
+            }
+        },
         "consumption": {
             "type": "Property",
             "value": "placeholder",
@@ -1007,7 +1022,7 @@
                 "value": {
                     "schemaType": "array",
                     "title": "Consommations par période du compteur (sans index)",
-                    "order": 65,
+                    "order": 66,
                     "items": {
                         "type": "Property",
                         "value": 0,
@@ -1018,7 +1033,7 @@
                                 "canSetUnitCode": true,
                                 "schemaType": "number",
                                 "title": "Énergie, volume d'eau ou de gaz consommé sur la période (unité selon unitCode)",
-                                "order": 64
+                                "order": 65
                             }
                         }
                     }
@@ -1037,7 +1052,7 @@
                         "interrupted"
                     ],
                     "title": "État de communication du compteur (communicating : transmet ses relevés ; interrupted : ne transmet plus)",
-                    "order": 66
+                    "order": 67
                 }
             }
         },
@@ -1049,7 +1064,7 @@
                 "value": {
                     "schemaType": "relationship",
                     "title": "Est alimenté par (point de livraison, ou point de connexion amont)",
-                    "order": 67,
+                    "order": 68,
                     "listOfAllowedRelationships": [
                         "urn:ngsi-ld:DeliveryPoint:Template",
                         "urn:ngsi-ld:ConnectivityNode:Template"
@@ -1065,7 +1080,7 @@
                 "value": {
                     "schemaType": "relationship",
                     "title": "Appartient à l'armoire (absent pour un compteur virtuel)",
-                    "order": 68
+                    "order": 69
                 }
             }
         },
@@ -1077,7 +1092,7 @@
                 "value": {
                     "schemaType": "relationship",
                     "title": "Actif alimenté (local, bâtiment ou site)",
-                    "order": 69,
+                    "order": 70,
                     "listOfAllowedRelationships": [
                         "urn:ngsi-ld:Space:Template",
                         "urn:ngsi-ld:Building:Template",
@@ -1113,7 +1128,7 @@
                     "friendlyAttributeName": "Nom",
                     "schemaType": "string",
                     "title": "Nom de la station",
-                    "order": 70
+                    "order": 71
                 }
             }
         },
@@ -1126,7 +1141,7 @@
                     "pattern": "^[0-9]{8}$",
                     "schemaType": "string",
                     "title": "Code de la station météo de référence OPERAT (Météo-France, 8 chiffres)",
-                    "order": 71
+                    "order": 72
                 }
             }
         },
@@ -1140,7 +1155,7 @@
                 "type": "Property",
                 "value": {
                     "schemaType": "object",
-                    "order": 72,
+                    "order": 73,
                     "title": "Position de la station"
                 }
             }
@@ -1156,7 +1171,7 @@
                     "canSelfInit": true,
                     "schemaType": "integer",
                     "title": "Température extérieure",
-                    "order": 73
+                    "order": 74
                 }
             }
         },
@@ -1183,7 +1198,7 @@
                     "friendlyAttributeName": "Nom",
                     "schemaType": "string",
                     "title": "Nom du planning",
-                    "order": 74
+                    "order": 75
                 }
             }
         },
@@ -1205,7 +1220,7 @@
                             7
                         ],
                         "title": "Jours",
-                        "order": 76,
+                        "order": 77,
                         "allowMultiple": true
                     }
                 }
@@ -1219,7 +1234,7 @@
                         "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
                         "schemaType": "string",
                         "title": "Heure de début (HH:mm)",
-                        "order": 77
+                        "order": 78
                     }
                 }
             },
@@ -1232,7 +1247,7 @@
                         "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
                         "schemaType": "string",
                         "title": "Heure de fin (HH:mm)",
-                        "order": 78
+                        "order": 79
                     }
                 }
             },
@@ -1243,7 +1258,7 @@
                 "value": {
                     "schemaType": "array",
                     "title": "Créneaux horaires",
-                    "order": 79,
+                    "order": 80,
                     "items": {
                         "type": "Property",
                         "value": "Libellé du créneau (optionnel)",
@@ -1252,7 +1267,7 @@
                             "value": {
                                 "schemaType": "string",
                                 "title": "Libellé du créneau (optionnel)",
-                                "order": 75
+                                "order": 76
                             }
                         }
                     }
